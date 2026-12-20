@@ -1,0 +1,66 @@
+# Render Blueprint: the Papillon Xule API and its Postgres database.
+# In Render: New > Blueprint, connect this repository, and enter the CORS_ORIGIN value when asked
+# (for example https://<your-github-user>.github.io). Build and deploy follow from backend/Dockerfile.
+#
+# This is for a test deployment. Before real school data goes in, switch from DB_SYNC to migrations,
+# use real SMS and email providers, and read "Hosting the API" in the README.
+
+databases:
+  - name: papillon-db
+    databaseName: xule
+    user: xule
+    plan: free
+
+services:
+  - type: web
+    name: papillon-api
+    runtime: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    plan: free
+    envVars:
+      # Database connection, filled in from the database above.
+      - key: DB_HOST
+        fromDatabase:
+          name: papillon-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: papillon-db
+          property: port
+      - key: DB_USER
+        fromDatabase:
+          name: papillon-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: papillon-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: papillon-db
+          property: database
+
+      # Creates the tables on first start. Set to "false" once migrations exist.
+      - key: DB_SYNC
+        value: "true"
+
+      # Secrets. Render generates these; keep them private.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CALLBACK_SECRET
+        generateValue: true
+
+      # Your GitHub Pages address, for example https://<your-github-user>.github.io (scheme and host only).
+      - key: CORS_ORIGIN
+        sync: false
+
+      # Reset codes are never sent back in a response. They go by SMS and email only.
+      - key: EXPOSE_RESET_TOKEN
+        value: "false"
+
+      # Placeholders: codes and messages are written to the service logs until a provider is chosen.
+      - key: SMS_PROVIDER
+        value: console
+      - key: EMAIL_PROVIDER
+        value: console
