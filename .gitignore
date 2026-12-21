@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+.nuxt/
+.output/
+dev-dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets and local settings. Never commit these.
+.env
+.env.*
+
+# Uploaded receipts and other local files
+storage/
+
+# Logs and OS or editor files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

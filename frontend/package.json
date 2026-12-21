@@ -1,0 +1,30 @@
+{
+  "name": "papillon-xule-frontend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nuxt dev --port 3001",
+    "build": "nuxt build",
+    "preview": "nuxt preview --port 3001",
+    "generate": "nuxt generate",
+    "build:single": "node scripts/build-single-file.mjs",
+    "build:test": "node scripts/build-single-file.mjs --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@mdi/font": "^7.4.47",
+    "@pinia/nuxt": "^0.11.3",
+    "@vite-pwa/nuxt": "^0.10.8",
+    "idb": "^8.0.4",
+    "nuxt": "^3.21.11",
+    "pinia": "^3.0.4",
+    "sass": "^1.109.0",
+    "vue": "^3.5.48",
+    "vuetify": "^3.13.8"
+  },
+  "private": true,
+  "type": "module"
+}

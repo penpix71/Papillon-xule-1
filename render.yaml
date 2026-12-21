@@ -1,6 +1,7 @@
 # Render Blueprint: the Papillon Xule API and its Postgres database.
-# In Render: New > Blueprint, connect this repository, and enter the CORS_ORIGIN value when asked
-# (for example https://<your-github-user>.github.io). Build and deploy follow from backend/Dockerfile.
+# In Render: New > Blueprint, connect this repository, then fill in the values Render asks for:
+# CORS_ORIGIN, APP_URL, PLATFORM_ADMIN_EMAIL and PLATFORM_ADMIN_PASSWORD. DEPLOY.md has the steps.
+# Build and deploy follow from backend/Dockerfile.
 #
 # This is for a test deployment. Before real school data goes in, switch from DB_SYNC to migrations,
 # use real SMS and email providers, and read "Hosting the API" in the README.
@@ -53,6 +54,18 @@ services:
 
       # Your GitHub Pages address, for example https://<your-github-user>.github.io (scheme and host only).
       - key: CORS_ORIGIN
+        sync: false
+
+      # The address the app is opened at, with the repository name, for example
+      # https://<your-github-user>.github.io/papillon-xule/ . Sign-in details sent to a school link to it.
+      - key: APP_URL
+        sync: false
+
+      # The application admin: the owner who registers schools. Signs in at <app address>#/platform/login
+      # The password must be at least 12 characters. It is applied on every start, so change it here to change it.
+      - key: PLATFORM_ADMIN_EMAIL
+        sync: false
+      - key: PLATFORM_ADMIN_PASSWORD
         sync: false
 
       # Reset codes are never sent back in a response. They go by SMS and email only.
