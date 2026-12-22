@@ -11,6 +11,7 @@ import { AccessService } from '../../common/access/access.service';
 import { PasswordResetToken, RoleAssignment, User } from '../users/user.entities';
 import { UsersService } from '../users/users.service';
 import { SignupDto } from '../users/dto';
+import { FailureLimiter, LOGIN_WINDOW_MS, tooManyAttempts } from '../../common/rate-limit';
 import { School } from '../school/school.entities';
 import { normalizeUgandaPhone } from '../../common/util';
 import { emailProviderFromConfig } from '../../common/email';
@@ -27,6 +28,9 @@ const codeHash = (userId: string, code: string) =>
 @Injectable()
 export class AuthService {
   private readonly log = new Logger('Auth');
+  // Failed sign-ins are counted per email and per IP. Too many in 15 minutes blocks further tries until the window passes.
+  private readonly loginByEmail = new FailureLimiter(10, LOGIN_WINDOW_MS);
+  private readonly loginByIp = new FailureLimiter(100, LOGIN_WINDOW_MS);
 
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
@@ -40,11 +44,17 @@ export class AuthService {
   ) {}
 
   async login(email: string, password: string, ip: string | null) {
-    const user = await this.users.findOne({ where: { email: email.toLowerCase() } });
+    const emailKey = email.toLowerCase();
+    const ipKey = ip ?? 'unknown';
+    if (this.loginByEmail.isBlocked(emailKey) || this.loginByIp.isBlocked(ipKey)) throw tooManyAttempts();
+    const user = await this.users.findOne({ where: { email: emailKey } });
     const ok = user ? await bcrypt.compare(password, user.passwordHash) : false;
     if (!user || !ok) {
+      this.loginByEmail.recordFailure(emailKey);
+      this.loginByIp.recordFailure(ipKey);
       throw new UnauthorizedException('Email or password is not right');
     }
+    this.loginByEmail.clear(emailKey);
     // Only a person who has the right password is told why the account cannot be used yet.
     if (user.status === 'pending') {
       throw new ForbiddenException('Your request is waiting for the school to approve it. You can sign in once it is approved.');

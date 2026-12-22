@@ -30,7 +30,7 @@ npm install
 npm run build:single
 ```
 
-The last lines should read `Wrote .../docs/index.html (3.9 MB)` and `API address in the file: https://papillon-api.onrender.com/api`. If there are errors, stop here and send them.
+The last lines should read `Wrote .../docs/index.html (3.9 MB)` and `API address in the file: https://papillon-api-ed77.onrender.com/api`. If there are errors, stop here and send them.
 
 Check the backend builds:
 
@@ -115,9 +115,9 @@ A **github-pages** entry under Deployments that says "in progress" while this ru
 
 4. Click **Apply** (or **Deploy**).
 5. Wait for both to finish. **papillon-db** shows *Available* and **papillon-api** shows *Live*. This takes 5 to 10 minutes the first time.
-6. Open the **papillon-api** page and copy its address. It should be `https://papillon-api.onrender.com`. If Render added a suffix (for example `papillon-api-x7k2`), use the address it shows.
+6. Open the **papillon-api** page and copy its address. Render adds a suffix when the plain name is already taken somewhere else. For this project the address is `https://papillon-api-ed77.onrender.com`. Use the address Render shows you, whatever it is.
 
-Test the API. In a browser, open `https://papillon-api.onrender.com/api/auth/me`. A short message saying you must sign in (status 401) means the API is up.
+Test the API. In a browser, open `<your-api-address>/api/auth/me`, for example `https://papillon-api-ed77.onrender.com/api/auth/me`. A short message saying you must sign in (status 401) means the API is up.
 
 **If papillon-api shows failed (red):** go to Troubleshooting, first item.
 
@@ -125,7 +125,7 @@ Test the API. In a browser, open `https://papillon-api.onrender.com/api/auth/me`
 
 ## Step 5: Point the app at the API (only if the address differs)
 
-The app file expects `https://papillon-api.onrender.com/api`. If Step 4 gave you a different address, rebuild the file with it, then push:
+The app file expects `https://papillon-api-ed77.onrender.com/api`. If Step 4 gave you a different address, rebuild the file with it, then push:
 
 ```bash
 cd frontend
@@ -220,7 +220,7 @@ Open `https://<user>.github.io/papillon-xule/` on a phone and sign in. The first
 - [ ] GitHub Pages is on: branch `main`, folder `/docs`
 - [ ] Render: papillon-db is *Available*, papillon-api is *Live*
 - [ ] Render environment: CORS_ORIGIN, APP_URL, PLATFORM_ADMIN_EMAIL, PLATFORM_ADMIN_PASSWORD filled in
-- [ ] `https://papillon-api.onrender.com/api/auth/me` answers (status 401)
+- [ ] `https://papillon-api-ed77.onrender.com/api/auth/me` answers (status 401)
 - [ ] You can sign in at `#/platform/login` and register a school
 - [ ] Each school has its subscription set (amount, cycle, start day), and its first invoice shows on the school's page
 - [ ] The head teacher's sign-in message is sent, and the head teacher has chosen a password

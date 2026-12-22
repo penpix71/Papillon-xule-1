@@ -47,7 +47,8 @@ export class UsersService {
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const saved = await this.users.manager.transaction(async (m) => {
       const user = await m.getRepository(User).save(
-        m.getRepository(User).create({ schoolId: actor.schoolId, email, fullName: dto.fullName, phone: dto.phone ?? null, passwordHash, status: 'active' }),
+        // The password the admin sets is a starting one. The person must choose their own at first sign-in.
+        m.getRepository(User).create({ schoolId: actor.schoolId, email, fullName: dto.fullName, phone: dto.phone ?? null, passwordHash, status: 'active', mustChangePassword: true }),
       );
       await m.getRepository(RoleAssignment).save(
         dto.roles.map((roleCode) => m.getRepository(RoleAssignment).create({ schoolId: actor.schoolId, userId: user.id, roleCode })),

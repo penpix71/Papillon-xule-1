@@ -61,7 +61,7 @@ cd frontend
 npm run build:single
 ```
 
-This writes `docs/index.html` (about 3.9 MB). Scripts, styles and the icon font are all inside it, so the file works with nothing beside it. The API address defaults to `https://papillon-api.onrender.com/api`. To use another address:
+This writes `docs/index.html` (about 3.9 MB). Scripts, styles and the icon font are all inside it, so the file works with nothing beside it. The API address defaults to `https://papillon-api-ed77.onrender.com/api`, the address of the live API. To use another address:
 
 ```bash
 PAPILLON_API_BASE=https://your-api.example.com/api npm run build:single
@@ -173,8 +173,9 @@ The backend and the frontend read their settings from environment variables. A `
 | `CALLBACK_SECRET` | dev value | Shared secret for mobile-money and SMS delivery callbacks (`x-callback-secret` header). **Must be set in production.** |
 | `EXPENSE_HEAD_THRESHOLD` | 500000 | Expenses at or above this amount (UGX) need head teacher approval. |
 | `OUTBOX_ENABLED` | true | Background SMS sender. |
-| `EXPOSE_RESET_TOKEN` | true | Returns the password-reset code in the API response, and the login screen shows it. Dev only. **Set to false in production.** |
-| `PAPILLON_API_BASE` | https://papillon-api.onrender.com/api | Build time, `npm run build:single`: the API address written into `docs/index.html`. |
+| `EXPOSE_RESET_TOKEN` | false | Returns the password-reset code in the API response. Dev and tests only; leave it off on any public server. |
+| `NODE_ENV=production` | (set by the Dockerfile) | The API refuses to start unless `JWT_SECRET` and `CALLBACK_SECRET` are set. |
+| `PAPILLON_API_BASE` | https://papillon-api-ed77.onrender.com/api | Build time, `npm run build:single`: the API address written into `docs/index.html`. |
 | `NUXT_PUBLIC_API_BASE` | http://localhost:3000/api | Frontend development and normal builds: where the API is. |
 
 ## Access control

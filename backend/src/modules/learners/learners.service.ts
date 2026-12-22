@@ -51,6 +51,8 @@ export class LearnersService {
     const learner = await this.findLearner(actor.schoolId, id);
     const guardians = await this.guardians.find({ where: { schoolId: actor.schoolId, learnerId: id }, order: { isPrimary: 'DESC', name: 'ASC' } });
     const classNames = await this.classNameMap(actor.schoolId);
+    // A learner's profile holds personal details and guardians' contacts, so each look is logged.
+    await this.audit.record(actor, { action: 'read', table: 'learners', recordId: id });
     return { ...this.view(learner, classNames), guardians };
   }
 

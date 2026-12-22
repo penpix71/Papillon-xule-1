@@ -1,12 +1,14 @@
 <template>
   <v-app class="xule-shell">
     <!-- Top bar on phones only. On larger screens the sidebar is always there. -->
-    <v-app-bar color="transparent" density="comfortable" flat class="d-md-none">
+    <v-app-bar v-if="!mustChange" color="transparent" density="comfortable" flat class="d-md-none">
       <v-app-bar-nav-icon aria-label="Show menu" @click="drawer = !drawer" />
       <v-app-bar-title class="font-weight-medium">{{ theme.brand.name }}</v-app-bar-title>
     </v-app-bar>
 
+    <!-- While the password is temporary, the menu stays hidden: every page would only send the person back to the password screen. -->
     <v-navigation-drawer
+      v-if="!mustChange"
       v-model="drawer"
       floating
       :temporary="isMobile"
@@ -51,6 +53,12 @@
             <span class="mr-auto">Test build · demo data only</span>
             <v-btn variant="text" size="small" prepend-icon="mdi-account-switch" @click="auth.logout()">Switch role</v-btn>
           </div>
+        </v-alert>
+
+        <!-- Shown only while the password is temporary. Nothing else is open until it is changed. -->
+        <v-alert v-if="mustChange" type="warning" variant="tonal" class="mb-4" role="alert" icon="mdi-key-alert">
+          <strong>Choose your own password to continue.</strong> The password you were given is temporary.
+          Once you save a new one, the menu and the school’s pages open.
         </v-alert>
 
         <!-- Status and sign-out row, on every screen size -->
@@ -122,6 +130,7 @@ const owedText = computed(() => {
 });
 
 const isMobile = computed(() => display.mdAndDown.value);
+const mustChange = computed(() => !!auth.me?.mustChangePassword);
 const drawer = ref(true);
 const online = ref(true);
 const currentTerm = ref('');

@@ -3,6 +3,7 @@ import { Public, Actor, CurrentActor, RequirePermissions } from '../../common/de
 import { config } from '../../config';
 import { Perm } from '../../common/permissions';
 import { BroadcastDto, DeliveryDto, SendSmsDto, ShareDto } from './dto';
+import { secretsMatch } from '../../common/secret';
 import { MessagingService } from './messaging.service';
 
 @Controller('messages')
@@ -48,7 +49,7 @@ export class MessagingController {
   @Public()
   @Post('callbacks/delivery')
   async delivery(@Headers('x-callback-secret') secret: string | undefined, @Body() dto: DeliveryDto) {
-    if (secret !== config.callbackSecret) throw new UnauthorizedException('Bad callback secret');
+    if (!secretsMatch(secret, config.callbackSecret)) throw new UnauthorizedException('Bad callback secret');
     return this.messaging.deliveryReport(dto.providerRef, dto.status, dto.reason);
   }
 }

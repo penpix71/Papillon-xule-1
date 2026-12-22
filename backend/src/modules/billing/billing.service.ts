@@ -120,26 +120,38 @@ export class BillingService {
 
   // Sets the plan for a school. The plan amount and cycle apply from the next invoice; invoices already issued keep their amount.
   async setTerms(schoolId: string, actor: Actor, dto: SubscriptionTermsDto): Promise<BillingStatus> {
-    await this.requireSchool(schoolId);
-    const existing = await this.subs.findOne({ where: { schoolId } });
-    if (existing && dto.startsOn !== existing.startsOn && (await this.invoices.count({ where: { schoolId } })) > 0) {
+    await this.subs.manager.transaction((m) => this.writeTerms(m, schoolId, actor, dto));
+    return this.status(schoolId);
+  }
+
+  // The same change, written inside a transaction that the caller owns. Used when a school is registered,
+  // so the school, its account and its subscription are saved together or not at all.
+  async writeTerms(m: EntityManager, schoolId: string, actor: Actor, dto: SubscriptionTermsDto): Promise<void> {
+    await this.requireSchool(schoolId, m);
+    const subs = m.getRepository(SchoolSubscription);
+    const invoices = m.getRepository(SubscriptionInvoice);
+    const existing = await subs.findOne({ where: { schoolId } });
+    if (existing && dto.startsOn !== existing.startsOn && (await invoices.count({ where: { schoolId } })) > 0) {
       throw new BadRequestException('The start date cannot change once an invoice exists. Change the plan amount or the cycle instead.');
     }
     const before = existing ? { planAmount: existing.planAmount, cycleMonths: existing.cycleMonths, startsOn: existing.startsOn } : null;
-    const row = existing ?? this.subs.create({ schoolId });
+    const row = existing ?? subs.create({ schoolId });
     row.planAmount = dto.planAmount;
     row.cycleMonths = dto.cycleMonths;
     row.startsOn = dto.startsOn;
-    const saved = await this.subs.save(row);
-    await this.issueDue(this.invoices.manager, saved, kampalaToday());
-    await this.audit.record(actor, {
-      action: existing ? 'update' : 'create',
-      table: 'school_subscriptions',
-      recordId: saved.id,
-      oldValue: before,
-      newValue: { planAmount: dto.planAmount, cycleMonths: dto.cycleMonths, startsOn: dto.startsOn },
-    });
-    return this.status(schoolId);
+    const saved = await subs.save(row);
+    await this.issueDue(m, saved, kampalaToday());
+    await this.audit.record(
+      actor,
+      {
+        action: existing ? 'update' : 'create',
+        table: 'school_subscriptions',
+        recordId: saved.id,
+        oldValue: before,
+        newValue: { planAmount: dto.planAmount, cycleMonths: dto.cycleMonths, startsOn: dto.startsOn },
+      },
+      m,
+    );
   }
 
   // Records a payment and applies it to the oldest unpaid invoices first. A payment cannot be more than the balance.
@@ -226,7 +238,8 @@ export class BillingService {
     return this.status(schoolId);
   }
 
-  private async requireSchool(schoolId: string): Promise<void> {
-    if (!(await this.schools.findOne({ where: { id: schoolId } }))) throw new NotFoundException('School not found');
+  private async requireSchool(schoolId: string, m?: EntityManager): Promise<void> {
+    const repo = m ? m.getRepository(School) : this.schools;
+    if (!(await repo.findOne({ where: { id: schoolId } }))) throw new NotFoundException('School not found');
   }
 }

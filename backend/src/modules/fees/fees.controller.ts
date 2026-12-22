@@ -5,6 +5,7 @@ import { PrintFreezeGuard } from '../billing/billing.guard';
 import { config } from '../../config';
 import { Perm } from '../../common/permissions';
 import { FeesService } from './fees.service';
+import { secretsMatch } from '../../common/secret';
 import { GenerateInvoicesDto, MobileMoneyCallbackDto, RecordPaymentDto, UpsertStructureDto } from './dto';
 
 @Controller('fees')
@@ -75,7 +76,7 @@ export class FeesController {
     @Body() dto: MobileMoneyCallbackDto,
     @Req() req: Request,
   ) {
-    if (secret !== config.callbackSecret) throw new UnauthorizedException('Bad callback secret');
+    if (!secretsMatch(secret, config.callbackSecret)) throw new UnauthorizedException('Bad callback secret');
     if (provider !== 'mtn_momo' && provider !== 'airtel_money') throw new UnauthorizedException('Unknown provider');
     return this.fees.mobileMoneyCallback(provider, dto, req.ip ?? null);
   }

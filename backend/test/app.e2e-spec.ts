@@ -6,6 +6,7 @@ import { createApp } from '../src/main';
 import { config } from '../src/config';
 import { seed, DEMO_PASSWORD, SIGNUP_CODE } from '../src/seed/seed';
 import { UsersService } from '../src/modules/users/users.service';
+import { User } from '../src/modules/users/user.entities';
 import { School } from '../src/modules/school/school.entities';
 import { Actor } from '../src/common/decorators';
 import { permissionsForRoles, resolveTable } from '../src/common/permissions';
@@ -95,6 +96,8 @@ describe('tenant isolation', () => {
       ip: null,
     };
     await app.get(UsersService).create(actor, { email: 'head@other.test', fullName: 'Other Head', password: DEMO_PASSWORD, roles: ['head_teacher'] });
+    // Like a demo account, this one is ready to use. A real new account starts with a temporary password (tested separately).
+    await ds.getRepository(User).update({ email: 'head@other.test' }, { mustChangePassword: false });
     otherToken = (await login('head@other.test')).body.token;
   });
 
@@ -604,5 +607,33 @@ describe('password reset by six-digit code', () => {
 
   it('a code with the wrong shape is refused before it is checked', async () => {
     await api().post('/api/auth/password-reset/confirm').send({ email, code: 'abc', newPassword: 'fifth-pass-5' }).expect(400);
+  });
+});
+
+describe('new accounts and repeated wrong passwords', () => {
+  it('a new account has a temporary password and cannot use the app until it chooses its own', async () => {
+    await api().post('/api/users').set(as('it')).send({ email: 'new.staff@sample.test', fullName: 'New Staff', password: 'first-pass-1', roles: ['teacher'] }).expect(201);
+    const first = (await login('new.staff@sample.test', 'first-pass-1').expect(201)).body;
+    expect(first.mustChangePassword).toBe(true);
+    const h = { authorization: `Bearer ${first.token}` };
+    await api().get('/api/learners').set(h).expect(403);
+    await api().post('/api/auth/change-password').set(h).send({ currentPassword: 'first-pass-1', newPassword: 'chosen-pass-2' }).expect(201);
+    const again = (await login('new.staff@sample.test', 'chosen-pass-2').expect(201)).body;
+    expect(again.mustChangePassword).toBe(false);
+    await api().get('/api/learners').set({ authorization: `Bearer ${again.token}` }).expect(200);
+  });
+
+  it('too many wrong passwords block that email for 15 minutes, even with the right one', async () => {
+    await api().post('/api/users').set(as('it')).send({ email: 'lock.test@sample.test', fullName: 'Lock Test', password: 'first-pass-1', roles: ['teacher'] }).expect(201);
+    await ds.getRepository(User).update({ email: 'lock.test@sample.test' }, { mustChangePassword: false });
+    for (let i = 0; i < 10; i += 1) await login('lock.test@sample.test', 'wrong-pass').expect(401);
+    await login('lock.test@sample.test', 'first-pass-1').expect(429);
+  });
+
+  it('opening a learner profile leaves an audit row', async () => {
+    const learnerId = (await api().get('/api/learners?pageSize=1').set(as('dos')).expect(200)).body.items[0].id;
+    await api().get(`/api/learners/${learnerId}`).set(as('dos')).expect(200);
+    const rows = await ds.query(`SELECT count(*)::int AS n FROM audit_logs WHERE action = 'read' AND table_name = 'learners' AND record_id = $1`, [learnerId]);
+    expect(rows[0].n).toBeGreaterThan(0);
   });
 });

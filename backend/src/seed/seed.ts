@@ -8,6 +8,7 @@ import { permissionsForRoles, resolveTable, RoleCode } from '../common/permissio
 import { School } from '../modules/school/school.entities';
 import { SchoolService } from '../modules/school/school.service';
 import { UsersService } from '../modules/users/users.service';
+import { User } from '../modules/users/user.entities';
 import { LearnersService } from '../modules/learners/learners.service';
 import { AdmissionsService } from '../modules/admissions/admissions.service';
 import { AttendanceService } from '../modules/attendance/attendance.service';
@@ -81,6 +82,8 @@ export async function seed(app: INestApplicationContext): Promise<{ skipped: boo
     const u = await users.create(seedActor, { email: a.email, fullName: a.name, password: DEMO_PASSWORD, roles: [a.role] });
     ids.set(a.role, u.id);
   }
+  // Demo accounts sign in straight away. Real staff accounts get a temporary password and must choose their own.
+  await app.get(DataSource).getRepository(User).update({ schoolId: sid }, { mustChangePassword: false });
   const who = (role: RoleCode) => actorFor(sid, [role], ids.get(role)!, ACCOUNTS.find((a) => a.role === role)!.name);
   const head = who('head_teacher');
   const dos = who('dos');

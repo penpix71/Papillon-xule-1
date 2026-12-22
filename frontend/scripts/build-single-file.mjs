@@ -23,7 +23,8 @@ const outDir = join(root, '.output', 'public');
 const target = testBuild
   ? join(root, '..', '..', 'papillon-xule-test', 'papillon-xule-test.html')
   : join(root, '..', 'docs', 'index.html');
-const defaultApi = testBuild ? 'http://localhost:3000/api' : 'https://papillon-api.onrender.com/api';
+// The live API. Another address can be set with PAPILLON_API_BASE.
+const defaultApi = testBuild ? 'http://localhost:3000/api' : 'https://papillon-api-ed77.onrender.com/api';
 const apiBase = (process.env.PAPILLON_API_BASE || defaultApi).trim().replace(/\/+$/, '');
 const warnings = [];
 

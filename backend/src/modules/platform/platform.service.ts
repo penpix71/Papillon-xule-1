@@ -7,6 +7,7 @@ import { AuditService } from '../../common/audit/audit.service';
 import { Actor } from '../../common/decorators';
 import { config } from '../../config';
 import { DEFAULT_GRADE_BANDS, normalizeUgandaPhone } from '../../common/util';
+import { FailureLimiter, LOGIN_WINDOW_MS, tooManyAttempts } from '../../common/rate-limit';
 import { BillingService } from '../billing/billing.service';
 import { GraceDto, SubscriptionPaymentDto, SubscriptionTermsDto } from '../billing/billing.dto';
 import { School, SchoolSettings } from '../school/school.entities';
@@ -31,6 +32,9 @@ function setOrClear(settings: SchoolSettings, key: 'address' | 'phone', value: s
 
 @Injectable()
 export class PlatformService {
+  // Failed application-admin sign-ins are counted per email. Too many in 15 minutes block further tries until the window passes.
+  private readonly loginLimiter = new FailureLimiter(10, LOGIN_WINDOW_MS);
+
   constructor(
     @InjectRepository(PlatformAdmin) private readonly admins: Repository<PlatformAdmin>,
     @InjectRepository(School) private readonly schools: Repository<School>,
@@ -42,9 +46,15 @@ export class PlatformService {
   ) {}
 
   async login(dto: PlatformLoginDto) {
-    const admin = await this.admins.findOne({ where: { email: dto.email.trim().toLowerCase() } });
+    const key = dto.email.trim().toLowerCase();
+    if (this.loginLimiter.isBlocked(key)) throw tooManyAttempts();
+    const admin = await this.admins.findOne({ where: { email: key } });
     const ok = admin ? await bcrypt.compare(dto.password, admin.passwordHash) : false;
-    if (!admin || !ok) throw new UnauthorizedException('Email or password is not right');
+    if (!admin || !ok) {
+      this.loginLimiter.recordFailure(key);
+      throw new UnauthorizedException('Email or password is not right');
+    }
+    this.loginLimiter.clear(key);
     const token = await this.jwt.signAsync({ sub: admin.id, name: admin.name, platform: true });
     return { token, admin: { name: admin.name, email: admin.email } };
   }
@@ -139,10 +149,9 @@ export class PlatformService {
         { action: 'create', table: 'schools', recordId: school.id, newValue: { name, adminEmail, roles: ['head_teacher'] } },
         m,
       );
+      await this.billing.writeTerms(m, school.id, platformActor(adminId, school.id, ip), dto);
       return { school, user };
     });
-
-    await this.billing.setTerms(created.school.id, platformActor(adminId, created.school.id, ip), dto);
 
     return {
       school: { id: created.school.id, name, signupCode },
