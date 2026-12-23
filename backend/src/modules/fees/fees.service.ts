@@ -68,7 +68,18 @@ export class FeesService {
     if (!term) throw new BadRequestException('Term not found for this school');
     const year = yearOf(term.startsOn);
     const pupils = await this.learners.find({ where: { schoolId: actor.schoolId, classId: dto.classId, status: 'active' } });
+    if (pupils.length === 0) throw new BadRequestException(`${cls.name} has no active learners to invoice.`);
     const structures = await this.structures.find({ where: { schoolId: actor.schoolId, termId: dto.termId, level: cls.level } });
+
+    // Fee structures are set per term. Without one for this level, nothing can be invoiced, so say so plainly.
+    const needsDay = pupils.some((p) => !p.boarding) && !structures.some((s) => !s.boarding);
+    const needsBoarding = pupils.some((p) => p.boarding) && !structures.some((s) => s.boarding);
+    if (needsDay || needsBoarding) {
+      const kinds = [needsDay ? 'day' : null, needsBoarding ? 'boarding' : null].filter(Boolean).join(' and ');
+      throw new BadRequestException(
+        `No ${kinds} fee structure for ${cls.level} in ${term.name}. Set it under Settings > Fee structures for ${term.name}, then generate again.`,
+      );
+    }
 
     let created = 0;
     const skipped: { learnerId: string; reason: string }[] = [];
@@ -103,7 +114,12 @@ export class FeesService {
       }
       await this.audit.record(actor, { action: 'create', table: 'invoices', recordId: dto.classId, newValue: { termId: dto.termId, created, skipped: skipped.length } }, m);
     });
-    return { created, skipped };
+    const already = skipped.filter((s) => s.reason === 'already invoiced').length;
+    const missing = skipped.length - already;
+    const parts = [`Created ${created} invoice${created === 1 ? '' : 's'} for ${cls.name} in ${term.name}.`];
+    if (already) parts.push(`${already} already had one.`);
+    if (missing) parts.push(`${missing} skipped because their fee structure is missing.`);
+    return { created, skipped, message: parts.join(' ') };
   }
 
   async listInvoices(actor: Actor, filter: { termId?: string; classId?: string; status?: string }) {

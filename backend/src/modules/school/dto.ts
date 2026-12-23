@@ -40,6 +40,19 @@ export class CreateTermDto {
   @IsDateString() endsOn!: string;
 }
 
+export class UpdateYearDto {
+  @IsOptional() @IsString() @Length(4, 9) name?: string;
+  @IsOptional() @IsDateString() startsOn?: string;
+  @IsOptional() @IsDateString() endsOn?: string;
+}
+
+export class UpdateTermDto {
+  @IsOptional() @IsString() @Length(3, 30) name?: string;
+  @IsOptional() @IsInt() @Min(1) @Max(3) ordinal?: number;
+  @IsOptional() @IsDateString() startsOn?: string;
+  @IsOptional() @IsDateString() endsOn?: string;
+}
+
 export class CreateClassDto {
   @IsIn(CLASS_LEVELS as unknown as string[]) level!: string;
   @IsOptional() @IsString() @Length(1, 4) stream?: string;
@@ -48,8 +61,18 @@ export class CreateClassDto {
 }
 
 export class UpdateClassDto {
+  @IsOptional() @IsIn(CLASS_LEVELS as unknown as string[]) level?: string;
+  @IsOptional() @IsString() @Length(0, 4) stream?: string;
   @IsOptional() @IsUUID() classTeacherId?: string | null;
   @IsOptional() @IsString() @Length(2, 20) name?: string;
+}
+
+export class UpdateAreaDto {
+  @IsOptional() @IsString() @Length(2, 16) code?: string;
+  @IsOptional() @IsString() @Length(2, 80) name?: string;
+  @IsOptional() @IsString() department?: string;
+  @IsOptional() @IsIn(['UCE', 'UACE', 'PLE', 'CBC']) curriculum?: string;
+  @IsOptional() @IsArray() levels?: string[] | null;
 }
 
 export class CreateAreaDto {

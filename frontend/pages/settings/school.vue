@@ -22,6 +22,8 @@ const error = ref('');
 const notice = ref('');
 
 const canEdit = computed(() => auth.can('school.edit'));
+// Opening and closing years and terms is the head teacher's job (school.close).
+const canClose = computed(() => auth.can('school.close'));
 const canSeeStaff = computed(() => auth.can('users.view'));
 const yearName = (id: string) => years.value.find((y) => y.id === id)?.name ?? '';
 const yearItems = computed(() => years.value.map((y) => ({ title: y.name, value: y.id })));
@@ -313,7 +315,12 @@ async function saveClass() {
     } else {
       await api(`/school/classes/${classDialog.id}`, {
         method: 'PATCH',
-        body: { name, classTeacherId: classDialog.classTeacherId },
+        body: {
+          name,
+          level: classDialog.level,
+          stream: classDialog.stream.trim(),
+          classTeacherId: classDialog.classTeacherId,
+        },
       });
       notice.value = `${name} is updated.`;
     }
@@ -327,7 +334,18 @@ async function saveClass() {
 }
 
 // Learning areas
-const areaDialog = reactive({ open: false, busy: false, error: '', code: '', name: '', department: '', curriculum: 'UCE', levels: [] as string[] });
+const areaDialog = reactive({
+  open: false,
+  busy: false,
+  error: '',
+  mode: 'create' as 'create' | 'edit',
+  id: '',
+  code: '',
+  name: '',
+  department: '',
+  curriculum: 'UCE',
+  levels: [] as string[],
+});
 const areaProblem = computed(() => {
   if (areaDialog.code.trim().length < 2) return 'Enter a short code, such as ENG.';
   if (areaDialog.name.trim().length < 2) return 'Enter the subject name.';
@@ -335,7 +353,22 @@ const areaProblem = computed(() => {
 });
 
 function openArea() {
-  Object.assign(areaDialog, { open: true, busy: false, error: '', code: '', name: '', department: '', curriculum: 'UCE', levels: [] });
+  Object.assign(areaDialog, { open: true, busy: false, error: '', mode: 'create', id: '', code: '', name: '', department: '', curriculum: 'UCE', levels: [] });
+}
+
+function openAreaEdit(a: any) {
+  Object.assign(areaDialog, {
+    open: true,
+    busy: false,
+    error: '',
+    mode: 'edit',
+    id: a.id,
+    code: a.code,
+    name: a.name,
+    department: a.department ?? '',
+    curriculum: a.curriculum,
+    levels: [...(a.levels ?? [])],
+  });
 }
 
 async function saveArea() {
@@ -346,23 +379,144 @@ async function saveArea() {
   areaDialog.busy = true;
   areaDialog.error = '';
   try {
-    await api('/school/learning-areas', {
-      method: 'POST',
-      body: {
-        code: areaDialog.code.trim().toUpperCase(),
-        name: areaDialog.name.trim(),
-        department: areaDialog.department.trim() || undefined,
-        curriculum: areaDialog.curriculum,
-        levels: areaDialog.levels.length ? areaDialog.levels : undefined,
-      },
-    });
-    notice.value = `${areaDialog.name.trim()} is added.`;
+    const body = {
+      code: areaDialog.code.trim().toUpperCase(),
+      name: areaDialog.name.trim(),
+      department: areaDialog.department.trim(),
+      curriculum: areaDialog.curriculum,
+    };
+    if (areaDialog.mode === 'create') {
+      await api('/school/learning-areas', {
+        method: 'POST',
+        body: { ...body, department: body.department || undefined, levels: areaDialog.levels.length ? areaDialog.levels : undefined },
+      });
+      notice.value = `${areaDialog.name.trim()} is added.`;
+    } else {
+      await api(`/school/learning-areas/${areaDialog.id}`, {
+        method: 'PATCH',
+        body: { ...body, levels: areaDialog.levels.length ? areaDialog.levels : null },
+      });
+      notice.value = `${areaDialog.name.trim()} is updated.`;
+    }
     areaDialog.open = false;
     await load();
   } catch (e) {
     areaDialog.error = errorMessage(e);
   } finally {
     areaDialog.busy = false;
+  }
+}
+
+// Years and terms: edit the details, and open or close them.
+const yearEdit = reactive({ open: false, busy: false, error: '', id: '', name: '', startsOn: '', endsOn: '' });
+const yearEditProblem = computed(() => {
+  if (yearEdit.name.trim().length < 4) return 'Enter the year, such as 2027 or 2026/2027.';
+  if (!yearEdit.startsOn || !yearEdit.endsOn) return 'Choose the start and end dates.';
+  if (yearEdit.endsOn < yearEdit.startsOn) return 'The end date comes before the start date.';
+  return '';
+});
+
+function openYearEdit(y: any) {
+  Object.assign(yearEdit, { open: true, busy: false, error: '', id: y.id, name: y.name, startsOn: y.startsOn, endsOn: y.endsOn });
+}
+
+async function saveYearEdit() {
+  if (yearEditProblem.value) {
+    yearEdit.error = yearEditProblem.value;
+    return;
+  }
+  yearEdit.busy = true;
+  yearEdit.error = '';
+  try {
+    await api(`/school/years/${yearEdit.id}`, {
+      method: 'PATCH',
+      body: { name: yearEdit.name.trim(), startsOn: yearEdit.startsOn, endsOn: yearEdit.endsOn },
+    });
+    notice.value = `${yearEdit.name.trim()} is updated.`;
+    yearEdit.open = false;
+    await load();
+  } catch (e) {
+    yearEdit.error = errorMessage(e);
+  } finally {
+    yearEdit.busy = false;
+  }
+}
+
+const termEdit = reactive({ open: false, busy: false, error: '', id: '', yearName: '', name: '', ordinal: 1, startsOn: '', endsOn: '' });
+const termEditProblem = computed(() => {
+  if (termEdit.name.trim().length < 3) return 'Enter the term name, such as Term 1.';
+  if (!termEdit.startsOn || !termEdit.endsOn) return 'Choose the start and end dates.';
+  if (termEdit.endsOn < termEdit.startsOn) return 'The end date comes before the start date.';
+  return '';
+});
+
+function openTermEdit(t: any) {
+  Object.assign(termEdit, {
+    open: true,
+    busy: false,
+    error: '',
+    id: t.id,
+    yearName: yearName(t.yearId),
+    name: t.name,
+    ordinal: t.ordinal,
+    startsOn: t.startsOn,
+    endsOn: t.endsOn,
+  });
+}
+
+async function saveTermEdit() {
+  if (termEditProblem.value) {
+    termEdit.error = termEditProblem.value;
+    return;
+  }
+  termEdit.busy = true;
+  termEdit.error = '';
+  try {
+    await api(`/school/terms/${termEdit.id}`, {
+      method: 'PATCH',
+      body: { name: termEdit.name.trim(), ordinal: termEdit.ordinal, startsOn: termEdit.startsOn, endsOn: termEdit.endsOn },
+    });
+    notice.value = `${termEdit.name.trim()} is updated.`;
+    termEdit.open = false;
+    await load();
+  } catch (e) {
+    termEdit.error = errorMessage(e);
+  } finally {
+    termEdit.busy = false;
+  }
+}
+
+async function toggleYear(y: any) {
+  const closing = !y.isClosed;
+  const message = closing
+    ? `Close ${y.name}? Its terms will close too. Attendance and marks in those terms will be locked. Invoices and payments stay open.`
+    : `Open ${y.name}? Its terms stay closed until you open each one.`;
+  if (!window.confirm(message)) return;
+  error.value = '';
+  notice.value = '';
+  try {
+    await api(`/school/years/${y.id}/${closing ? 'close' : 'open'}`, { method: 'POST' });
+    notice.value = `${y.name} is ${closing ? 'closed' : 'open'}.`;
+    await load();
+  } catch (e) {
+    error.value = errorMessage(e);
+  }
+}
+
+async function toggleTerm(t: any) {
+  const closing = !t.isClosed;
+  const message = closing
+    ? `Close ${t.name}? Attendance and marks for it will be locked. Invoices and payments stay open, so arrears can still be cleared.`
+    : `Open ${t.name}? Attendance and marks can be changed again.`;
+  if (!window.confirm(message)) return;
+  error.value = '';
+  notice.value = '';
+  try {
+    await api(`/school/terms/${t.id}/${closing ? 'close' : 'open'}`, { method: 'POST' });
+    notice.value = `${t.name} is ${closing ? 'closed' : 'open'}.`;
+    await load();
+  } catch (e) {
+    error.value = errorMessage(e);
   }
 }
 
@@ -461,6 +615,8 @@ onMounted(() => {
                 <th>Year</th>
                 <th>Starts</th>
                 <th>Ends</th>
+                <th>Status</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -468,9 +624,18 @@ onMounted(() => {
                 <td class="font-weight-medium">{{ y.name }}</td>
                 <td>{{ shortDate(y.startsOn) }}</td>
                 <td>{{ shortDate(y.endsOn) }}</td>
+                <td>
+                  <v-chip size="x-small" :color="y.isClosed ? 'grey' : 'success'" variant="tonal">{{ y.isClosed ? 'Closed' : 'Open' }}</v-chip>
+                </td>
+                <td class="text-right text-no-wrap">
+                  <v-btn v-if="canEdit" variant="text" size="small" class="text-primary" @click="openYearEdit(y)">Edit</v-btn>
+                  <v-btn v-if="canClose" variant="text" size="small" class="text-primary" @click="toggleYear(y)">
+                    {{ y.isClosed ? 'Open year' : 'Close year' }}
+                  </v-btn>
+                </td>
               </tr>
               <tr v-if="!loading && !years.length">
-                <td colspan="3" class="text-medium-emphasis">No years yet. Add the first one.</td>
+                <td colspan="5" class="text-medium-emphasis">No years yet. Add the first one.</td>
               </tr>
             </tbody>
           </v-table>
@@ -489,6 +654,7 @@ onMounted(() => {
                 <th>Year</th>
                 <th>Starts</th>
                 <th>Ends</th>
+                <th>Status</th>
                 <th />
               </tr>
             </thead>
@@ -501,14 +667,21 @@ onMounted(() => {
                 <td>{{ yearName(t.yearId) }}</td>
                 <td>{{ shortDate(t.startsOn) }}</td>
                 <td>{{ shortDate(t.endsOn) }}</td>
-                <td class="text-right">
+                <td>
+                  <v-chip size="x-small" :color="t.isClosed ? 'grey' : 'success'" variant="tonal">{{ t.isClosed ? 'Closed' : 'Open' }}</v-chip>
+                </td>
+                <td class="text-right text-no-wrap">
+                  <v-btn v-if="canEdit" variant="text" size="small" class="text-primary" @click="openTermEdit(t)">Edit</v-btn>
                   <v-btn v-if="canEdit && !t.isCurrent" variant="text" size="small" class="text-primary" @click="makeCurrent(t)">
                     Make current
+                  </v-btn>
+                  <v-btn v-if="canClose" variant="text" size="small" class="text-primary" @click="toggleTerm(t)">
+                    {{ t.isClosed ? 'Open term' : 'Close term' }}
                   </v-btn>
                 </td>
               </tr>
               <tr v-if="!loading && !terms.length">
-                <td colspan="5" class="text-medium-emphasis">No terms yet.</td>
+                <td colspan="6" class="text-medium-emphasis">No terms yet.</td>
               </tr>
             </tbody>
           </v-table>
@@ -567,6 +740,7 @@ onMounted(() => {
                 <th>Department</th>
                 <th>Curriculum</th>
                 <th>Levels</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -576,15 +750,51 @@ onMounted(() => {
                 <td>{{ a.department || '—' }}</td>
                 <td>{{ a.curriculum }}</td>
                 <td>{{ levelsText(a.levels) }}</td>
+                <td class="text-right">
+                  <v-btn v-if="canEdit" variant="text" size="small" class="text-primary" @click="openAreaEdit(a)">Edit</v-btn>
+                </td>
               </tr>
               <tr v-if="!loading && !areas.length">
-                <td colspan="5" class="text-medium-emphasis">No learning areas yet.</td>
+                <td colspan="6" class="text-medium-emphasis">No learning areas yet.</td>
               </tr>
             </tbody>
           </v-table>
         </v-card>
       </v-window-item>
     </v-window>
+
+    <!-- Edit year -->
+    <v-dialog v-model="yearEdit.open" max-width="520">
+      <v-card class="pa-4">
+        <h2 class="text-h6 mb-1">Edit {{ yearEdit.name }}</h2>
+        <div class="text-body-2 mb-4" style="color: var(--xule-muted)">Its terms must still fall inside the dates.</div>
+        <v-alert v-if="yearEdit.error" type="error" variant="tonal" class="mb-3">{{ yearEdit.error }}</v-alert>
+        <v-text-field v-model="yearEdit.name" label="Year" />
+        <v-text-field v-model="yearEdit.startsOn" label="Starts on" type="date" />
+        <v-text-field v-model="yearEdit.endsOn" label="Ends on" type="date" />
+        <div class="d-flex justify-end ga-2 mt-2">
+          <v-btn variant="text" class="text-primary" @click="yearEdit.open = false">Cancel</v-btn>
+          <v-btn color="primary" variant="flat" :loading="yearEdit.busy" @click="saveYearEdit">Save year</v-btn>
+        </div>
+      </v-card>
+    </v-dialog>
+
+    <!-- Edit term -->
+    <v-dialog v-model="termEdit.open" max-width="520">
+      <v-card class="pa-4">
+        <h2 class="text-h6 mb-1">Edit {{ termEdit.name }}</h2>
+        <div class="text-body-2 mb-4" style="color: var(--xule-muted)">{{ termEdit.yearName }}</div>
+        <v-alert v-if="termEdit.error" type="error" variant="tonal" class="mb-3">{{ termEdit.error }}</v-alert>
+        <v-select v-model="termEdit.ordinal" :items="termOrdinals" label="Position in the year" />
+        <v-text-field v-model="termEdit.name" label="Term name" />
+        <v-text-field v-model="termEdit.startsOn" label="Starts on" type="date" />
+        <v-text-field v-model="termEdit.endsOn" label="Ends on" type="date" />
+        <div class="d-flex justify-end ga-2 mt-2">
+          <v-btn variant="text" class="text-primary" @click="termEdit.open = false">Cancel</v-btn>
+          <v-btn color="primary" variant="flat" :loading="termEdit.busy" @click="saveTermEdit">Save term</v-btn>
+        </div>
+      </v-card>
+    </v-dialog>
 
     <!-- Add year -->
     <v-dialog v-model="yearDialog.open" max-width="520">
@@ -625,21 +835,11 @@ onMounted(() => {
       <v-card class="pa-4">
         <h2 class="text-h6 mb-1">{{ classDialog.mode === 'create' ? 'Add a class' : `Edit ${classDialog.name}` }}</h2>
         <div class="text-body-2 mb-4" style="color: var(--xule-muted)">
-          {{
-            classDialog.mode === 'create'
-              ? 'The level and stream cannot be changed once the class is made.'
-              : `Level ${classDialog.level}${classDialog.stream ? ', stream ' + classDialog.stream : ''}. The level cannot be changed.`
-          }}
+          Changing the level moves the class to that level's fee structure from now on. Invoices already made stay as they are.
         </div>
         <v-alert v-if="classDialog.error" type="error" variant="tonal" class="mb-3">{{ classDialog.error }}</v-alert>
-        <v-select v-if="classDialog.mode === 'create'" v-model="classDialog.level" :items="CLASS_LEVELS" label="Level" />
-        <v-text-field
-          v-if="classDialog.mode === 'create'"
-          v-model="classDialog.stream"
-          label="Stream (optional)"
-          hint="Such as A or B"
-          persistent-hint
-        />
+        <v-select v-model="classDialog.level" :items="CLASS_LEVELS" label="Level" />
+        <v-text-field v-model="classDialog.stream" label="Stream (optional)" hint="Such as A or B" persistent-hint />
         <v-text-field v-model="classDialog.name" label="Class name" hint="Such as S1 East" persistent-hint />
         <v-select
           v-model="classDialog.classTeacherId"
@@ -662,7 +862,7 @@ onMounted(() => {
     <!-- Add learning area -->
     <v-dialog v-model="areaDialog.open" max-width="560">
       <v-card class="pa-4">
-        <h2 class="text-h6 mb-1">Add a learning area</h2>
+        <h2 class="text-h6 mb-1">{{ areaDialog.mode === 'create' ? 'Add a learning area' : `Edit ${areaDialog.name}` }}</h2>
         <div class="text-body-2 mb-4" style="color: var(--xule-muted)">
           A subject taught in the school. Leave the levels empty if every level takes it.
         </div>
@@ -682,7 +882,9 @@ onMounted(() => {
         />
         <div class="d-flex justify-end ga-2 mt-2">
           <v-btn variant="text" class="text-primary" @click="areaDialog.open = false">Cancel</v-btn>
-          <v-btn color="primary" variant="flat" :loading="areaDialog.busy" @click="saveArea">Add learning area</v-btn>
+          <v-btn color="primary" variant="flat" :loading="areaDialog.busy" @click="saveArea">
+            {{ areaDialog.mode === 'create' ? 'Add learning area' : 'Save learning area' }}
+          </v-btn>
         </div>
       </v-card>
     </v-dialog>

@@ -12,6 +12,10 @@ export interface SchoolSettings {
   signupCode?: string;
   // The head teacher account the application admin created for this school. Its credentials can be reset.
   primaryAdminId?: string;
+  // Motto printed under the school name on term reports. Default: "Knowledge is light".
+  motto?: string;
+  // Grade key for term reports (MOT and EOT). Default: the key in modules/termreports. Does not change gradeBands.
+  reportGrades?: { min: number; grade: string; descriptor: string }[];
 }
 
 @Entity('schools')
@@ -49,6 +53,10 @@ export class AcademicYear extends TenantBase {
 
   @Column({ name: 'ends_on', type: 'date' })
   endsOn!: string;
+
+  // A closed year cannot take new terms. Closing it also closes its terms; opening it does not reopen them.
+  @Column({ name: 'is_closed', type: 'boolean', default: false })
+  isClosed!: boolean;
 }
 
 @Entity('terms')
@@ -71,6 +79,10 @@ export class Term extends TenantBase {
 
   @Column({ name: 'is_current', type: 'boolean', default: false })
   isCurrent!: boolean;
+
+  // A closed term locks attendance and marks. Invoices and payments still work, so arrears can be cleared.
+  @Column({ name: 'is_closed', type: 'boolean', default: false })
+  isClosed!: boolean;
 }
 
 @Entity('school_classes')

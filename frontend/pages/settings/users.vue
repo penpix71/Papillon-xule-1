@@ -3,17 +3,7 @@ const api = useApi();
 const auth = useAuthStore();
 
 // Roles the school can give. Head teacher and IT admin are chosen by the school, not requested at sign-up.
-const roleItems = [
-  { title: 'Head teacher', value: 'head_teacher' },
-  { title: 'Director of studies', value: 'dos' },
-  { title: 'Head of department', value: 'hod' },
-  { title: 'Class teacher', value: 'class_teacher' },
-  { title: 'Subject teacher', value: 'teacher' },
-  { title: 'Bursar', value: 'bursar' },
-  { title: 'Registrar', value: 'registrar' },
-  { title: 'Nurse', value: 'nurse' },
-  { title: 'IT admin', value: 'it_admin' },
-];
+const roleItems = ROLE_ITEMS;
 const roleTitle = (code: string | null) => roleItems.find((r) => r.value === code)?.title ?? code ?? '';
 
 const users = ref<any[]>([]);

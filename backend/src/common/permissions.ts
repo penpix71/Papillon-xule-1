@@ -5,12 +5,14 @@ import { ForbiddenException } from '@nestjs/common';
 export const PAGE_CATALOG = {
   dashboard: ['view', 'print', 'share'],
   users: ['view', 'edit', 'print', 'share', 'message'],
-  school: ['view', 'edit', 'print', 'share'],
+  // close = open and close academic years and terms. The head teacher holds it by default.
+  school: ['view', 'edit', 'print', 'share', 'close'],
   learners: ['view', 'edit', 'print', 'share', 'save', 'message'],
   medical: ['view', 'edit', 'print', 'share', 'save', 'message'],
   admissions: ['view', 'edit', 'decide', 'print', 'share', 'delete', 'message'],
   attendance: ['view', 'edit', 'print', 'share', 'save', 'message'],
-  marks: ['view', 'setup', 'edit', 'moderate', 'lock', 'reopen', 'print', 'share', 'save'],
+  // delegate = DOS asks to enter a subject's marks for a teacher; approve = head teacher decides; report = print the MOT and EOT reports.
+  marks: ['view', 'setup', 'edit', 'moderate', 'lock', 'reopen', 'print', 'share', 'save', 'delegate', 'approve', 'report'],
   reports: ['view', 'edit', 'generate', 'approve', 'print', 'share', 'save', 'message'],
   fees: ['view', 'edit', 'record', 'print', 'share', 'save', 'message'],
   expenses: ['view', 'edit', 'approve', 'pay', 'print', 'share', 'save', 'delete'],
@@ -60,7 +62,7 @@ export const DEFAULT_GRANTS: Record<RoleCode, PermissionName[]> = {
     ...grant('learners', 'view', 'edit', 'print', 'share', 'save', 'message'),
     ...grant('admissions', 'view', 'edit', 'decide', 'print', 'share', 'message'),
     ...grant('attendance', 'view', 'print', 'share', 'message'),
-    ...grant('marks', 'view', 'moderate', 'lock', 'reopen', 'print', 'share', 'save'),
+    ...grant('marks', 'view', 'moderate', 'lock', 'reopen', 'print', 'share', 'save', 'delegate', 'report'),
     ...grant('reports', 'view', 'edit', 'generate', 'print', 'share', 'save', 'message'),
     ...grant('fees', 'view', 'print', 'share', 'save'),
     ...grant('expenses', 'edit'),
@@ -135,6 +137,10 @@ for (const role of RoleCodes) {
 export const RESTRICTED: Partial<Record<PermissionName, RoleCode[]>> = {
   'marks.lock': ['dos', 'head_teacher'],
   'marks.reopen': ['dos', 'head_teacher'],
+  // Only the DOS asks for delegated entry or prints the term reports; only the head teacher approves delegation.
+  'marks.delegate': ['dos'],
+  'marks.report': ['dos'],
+  'marks.approve': ['head_teacher'],
   'reports.approve': ['head_teacher'],
 };
 

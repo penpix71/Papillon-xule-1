@@ -23,6 +23,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { SyncModule } from './modules/sync/sync.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { BillingModule } from './modules/billing/billing.module';
+import { TermReportsModule } from './modules/termreports/termreports.module';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { BillingModule } from './modules/billing/billing.module';
     SyncModule,
     PlatformModule,
     BillingModule,
+    TermReportsModule,
   ],
   providers: [
     DatabaseBootstrap,

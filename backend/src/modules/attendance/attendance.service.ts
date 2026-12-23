@@ -77,6 +77,7 @@ export class AttendanceService {
       throw new ForbiddenException("Only this class's teacher can mark its register");
     }
     if (day > todayIso()) throw new BadRequestException('A register cannot be marked for a future date');
+    await this.school.assertDateOpen(actor.schoolId, day);
 
     const pupils = await this.learners.find({ where: { schoolId: actor.schoolId, classId: input.classId, status: 'active' } });
     const pupilIds = new Set(pupils.map((p) => p.id));

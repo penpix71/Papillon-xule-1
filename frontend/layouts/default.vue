@@ -144,6 +144,7 @@ const nav = [
   { title: 'Attendance', icon: 'mdi-calendar-check', to: '/attendance', perm: 'attendance.view' },
   { title: 'Marks', icon: 'mdi-pencil-box-multiple', to: '/marks', perm: 'marks.view' },
   { title: 'Report cards', icon: 'mdi-file-chart', to: '/reports', perm: 'reports.view' },
+  { title: 'Term reports', icon: 'mdi-file-document-check', to: '/term-reports', perm: 'marks.view' },
   { title: 'Fees', icon: 'mdi-cash-multiple', to: '/fees', perm: 'fees.view' },
   { title: 'Expenses', icon: 'mdi-receipt-text', to: '/expenses', perm: 'expenses.view' },
   { title: 'Messages', icon: 'mdi-message-text', to: '/messages', perm: null },

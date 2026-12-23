@@ -27,15 +27,7 @@ const signup = reactive({
 });
 const showSignupPassword = ref(false);
 
-const roleItems = [
-  { title: 'Subject teacher', value: 'teacher' },
-  { title: 'Class teacher', value: 'class_teacher' },
-  { title: 'Head of department', value: 'hod' },
-  { title: 'Director of studies', value: 'dos' },
-  { title: 'Bursar', value: 'bursar' },
-  { title: 'Registrar', value: 'registrar' },
-  { title: 'Nurse', value: 'nurse' },
-];
+const roleItems = SIGNUP_ROLE_ITEMS;
 
 // The first problem found, or '' when the form can be sent.
 const signupProblem = computed(() => {

@@ -8,17 +8,7 @@ const error = ref('');
 const info = ref('');
 const saving = ref<string | null>(null);
 
-const roleItems = [
-  { title: 'Head teacher', value: 'head_teacher' },
-  { title: 'DOS', value: 'dos' },
-  { title: 'HOD', value: 'hod' },
-  { title: 'Class teacher', value: 'class_teacher' },
-  { title: 'Teacher', value: 'teacher' },
-  { title: 'Bursar', value: 'bursar' },
-  { title: 'Registrar', value: 'registrar' },
-  { title: 'Nurse', value: 'nurse' },
-  { title: 'IT admin', value: 'it_admin' },
-];
+const roleItems = ROLE_ITEMS;
 
 async function load() {
   error.value = '';

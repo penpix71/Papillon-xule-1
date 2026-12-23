@@ -2,7 +2,15 @@ import { ArrayMinSize, IsArray, IsEmail, IsIn, IsOptional, IsString, Length, Mat
 import { RoleCodes } from '../../common/permissions';
 
 // Roles a person can ask for when they sign up. The school gives head teacher and IT admin itself.
-export const SIGNUP_ROLES = ['teacher', 'class_teacher', 'hod', 'dos', 'bursar', 'registrar', 'nurse'] as const;
+export const SIGNUP_ROLES = [
+  'teacher',
+  'class_teacher',
+  'hod',
+  'dos',
+  'bursar',
+  'registrar',
+  'nurse',
+] as const;
 
 export class SignupDto {
   @IsString() @Length(4, 60) schoolCode!: string;

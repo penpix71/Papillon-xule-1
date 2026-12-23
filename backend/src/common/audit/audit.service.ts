@@ -7,7 +7,7 @@ import { Actor } from '../decorators';
 export interface AuditEntry {
   action:
     | 'create' | 'update' | 'delete' | 'login' | 'approve' | 'lock' | 'reopen' | 'return' | 'reject' | 'pay' | 'callback' | 'other'
-    | 'read' | 'submit' | 'resubmit' | 'moderate' | 'generate' | 'send' | 'mark' | 'sync';
+    | 'read' | 'submit' | 'resubmit' | 'moderate' | 'generate' | 'send' | 'mark' | 'sync' | 'open' | 'close';
   table: string;
   recordId?: string | null;
   oldValue?: unknown;

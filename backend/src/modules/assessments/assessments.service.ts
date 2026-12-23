@@ -105,6 +105,7 @@ export class AssessmentsService {
         lock: { mode: 'pessimistic_write' },
       });
       if (!a) throw new NotFoundException('Assessment not found');
+      await this.school.assertTermOpen(actor.schoolId, a.termId);
       if (a.status !== 'open') {
         throw new ConflictException(
           a.status === 'moderated'

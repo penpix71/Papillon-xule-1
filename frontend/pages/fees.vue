@@ -119,7 +119,7 @@ async function generate() {
       method: 'POST',
       body: { termId: termId.value, classId: classId.value },
     });
-    info.value = `Invoices ready for the class. ${res?.created ?? ''}`.trim();
+    info.value = res?.message ?? `Created ${res?.created ?? 0} invoices.`;
     await loadAll();
   } catch (e) {
     error.value = errorMessage(e);
@@ -132,7 +132,8 @@ onMounted(async () => {
   if (!auth.can('fees.view')) return;
   try {
     [terms.value, classes.value] = await Promise.all([api('/school/terms'), api('/school/classes')]);
-    termId.value = terms.value.find((t: any) => t.isCurrent)?.id ?? null;
+    // Use the current term when one is set; otherwise the most recent term in the list, so the page is never stuck without a term.
+    termId.value = (terms.value.find((t: any) => t.isCurrent) ?? terms.value[0])?.id ?? null;
   } catch (e) {
     error.value = errorMessage(e);
   }
@@ -143,14 +144,20 @@ onMounted(async () => {
   <Gate perm="fees.view">
     <div class="d-flex flex-wrap align-center ga-2 mb-4">
       <h1 class="text-h5 mr-auto">Fees</h1>
-      <v-btn
-        v-if="auth.can('fees.edit') && classId && termId"
-        variant="outlined"
-        prepend-icon="mdi-file-document-plus"
-        @click="generate"
-      >
-        Generate invoices for class
-      </v-btn>
+      <v-tooltip :disabled="!!classId && !!termId" location="bottom" text="Choose a term and a class first">
+        <template #activator="{ props: tip }">
+          <span v-if="auth.can('fees.edit')" v-bind="tip">
+            <v-btn
+              variant="outlined"
+              prepend-icon="mdi-file-document-plus"
+              :disabled="!classId || !termId"
+              @click="generate"
+            >
+              Generate invoices for class
+            </v-btn>
+          </span>
+        </template>
+      </v-tooltip>
       <v-btn v-if="auth.can('fees.record')" color="primary" prepend-icon="mdi-cash-plus" @click="openPay()">
         Record payment
       </v-btn>
