@@ -10,6 +10,13 @@ export const SIGNUP_ROLES = [
   'bursar',
   'registrar',
   'nurse',
+  'librarian',
+  'storekeeper',
+  'warden',
+  'counsellor',
+  'lab_technician',
+  'sports_master',
+  'transport_officer',
 ] as const;
 
 export class SignupDto {

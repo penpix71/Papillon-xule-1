@@ -19,6 +19,27 @@ export const PAGE_CATALOG = {
   messages: ['view', 'message', 'share', 'delete'],
   // Audit is read-only for everyone. The database blocks changes, so no action can edit it.
   audit: ['view', 'print', 'save'],
+  // Modules added after the core pilot.
+  timetable: ['view', 'edit', 'print', 'share', 'save'],
+  lessons: ['view', 'edit', 'approve', 'print', 'share', 'save'],
+  cbc: ['view', 'edit', 'print', 'share', 'save'],
+  uneb: ['view', 'edit', 'submit', 'print', 'share', 'save'],
+  discipline: ['view', 'edit', 'decide', 'print', 'share', 'save', 'message', 'delete'],
+  counselling: ['view', 'edit', 'print'],
+  payroll: ['view', 'edit', 'approve', 'pay', 'print', 'share', 'save'],
+  hr: ['view', 'edit', 'approve', 'print', 'share', 'save'],
+  boarding: ['view', 'edit', 'print', 'share', 'save', 'message'],
+  sickbay: ['view', 'edit', 'print', 'share', 'save', 'message'],
+  transport: ['view', 'edit', 'print', 'share', 'save', 'message'],
+  feeding: ['view', 'edit', 'print', 'share', 'save'],
+  library: ['view', 'edit', 'issue', 'print', 'share', 'save', 'message'],
+  lab: ['view', 'edit', 'print', 'share', 'save'],
+  store: ['view', 'edit', 'approve', 'print', 'share', 'save'],
+  sports: ['view', 'edit', 'print', 'share', 'save', 'message'],
+  analytics: ['view', 'print', 'share', 'save'],
+  bog: ['view', 'print', 'share', 'save'],
+  // The parent portal: a parent sees only the learners linked to their account.
+  portal: ['view'],
   sync: ['use'],
 } as const;
 
@@ -48,6 +69,14 @@ export const RoleCodes = [
   'registrar',
   'nurse',
   'it_admin',
+  'librarian',
+  'storekeeper',
+  'warden',
+  'counsellor',
+  'lab_technician',
+  'sports_master',
+  'transport_officer',
+  'parent',
 ] as const;
 export type RoleCode = (typeof RoleCodes)[number];
 
@@ -123,7 +152,91 @@ export const DEFAULT_GRANTS: Record<RoleCode, PermissionName[]> = {
     ...grant('school', 'view', 'edit'),
     ...grant('audit', 'view', 'print', 'save'),
   ],
+  librarian: [
+    ...grant('dashboard', 'view'),
+    ...grant('learners', 'view'),
+    ...grant('library', 'view', 'edit', 'issue', 'print', 'share', 'save', 'message'),
+    ...grant('sync', 'use'),
+  ],
+  storekeeper: [
+    ...grant('dashboard', 'view'),
+    ...grant('store', 'view', 'edit', 'print', 'share', 'save'),
+    ...grant('feeding', 'view', 'edit', 'print', 'share', 'save'),
+    ...grant('sync', 'use'),
+  ],
+  warden: [
+    ...grant('dashboard', 'view'),
+    ...grant('learners', 'view'),
+    ...grant('boarding', 'view', 'edit', 'print', 'share', 'save', 'message'),
+    ...grant('sickbay', 'view'),
+    ...grant('sync', 'use'),
+  ],
+  counsellor: [
+    ...grant('dashboard', 'view'),
+    ...grant('learners', 'view'),
+    ...grant('counselling', 'view', 'edit', 'print'),
+    ...grant('discipline', 'view', 'message'),
+    ...grant('sync', 'use'),
+  ],
+  lab_technician: [
+    ...grant('dashboard', 'view'),
+    ...grant('lab', 'view', 'edit', 'print', 'share', 'save'),
+    ...grant('sync', 'use'),
+  ],
+  sports_master: [
+    ...grant('dashboard', 'view'),
+    ...grant('learners', 'view'),
+    ...grant('sports', 'view', 'edit', 'print', 'share', 'save', 'message'),
+    ...grant('sync', 'use'),
+  ],
+  transport_officer: [
+    ...grant('dashboard', 'view'),
+    ...grant('learners', 'view'),
+    ...grant('transport', 'view', 'edit', 'print', 'share', 'save', 'message'),
+    ...grant('sync', 'use'),
+  ],
+  parent: [...grant('portal', 'view')],
 };
+
+// What the modules added after the core pilot give to roles that already existed. Head teacher already has everything.
+const LATER_GRANTS: Partial<Record<RoleCode, PermissionName[]>> = {
+  dos: [
+    ...grant('timetable', 'view', 'edit', 'print', 'share', 'save'),
+    ...grant('lessons', 'view', 'edit', 'approve', 'print', 'share', 'save'),
+    ...grant('cbc', 'view', 'edit', 'print', 'share', 'save'),
+    ...grant('uneb', 'view', 'print', 'share', 'save'),
+    ...grant('discipline', 'view', 'edit', 'decide', 'print', 'share', 'save', 'message'),
+    ...grant('hr', 'view'),
+    ...grant('analytics', 'view', 'print', 'share', 'save'),
+    ...grant('bog', 'view', 'print', 'share', 'save'),
+  ],
+  hod: [...grant('timetable', 'view'), ...grant('lessons', 'view')],
+  class_teacher: [
+    ...grant('timetable', 'view'),
+    ...grant('lessons', 'view'),
+    ...grant('cbc', 'view', 'edit', 'print', 'share', 'save'),
+    ...grant('discipline', 'view', 'edit', 'message'),
+  ],
+  teacher: [
+    ...grant('timetable', 'view'),
+    ...grant('lessons', 'view', 'edit'),
+    ...grant('cbc', 'view', 'edit'),
+    ...grant('discipline', 'view', 'edit'),
+    ...grant('lab', 'view', 'edit'),
+  ],
+  bursar: [
+    ...grant('payroll', 'view', 'edit', 'pay', 'print', 'share', 'save'),
+    ...grant('hr', 'view', 'print', 'share'),
+    ...grant('store', 'view'),
+    ...grant('transport', 'view'),
+    ...grant('feeding', 'view'),
+  ],
+  registrar: [...grant('uneb', 'view', 'edit', 'submit', 'print', 'share', 'save')],
+  nurse: [...grant('sickbay', 'view', 'edit', 'print', 'share', 'save', 'message')],
+};
+for (const [role, perms] of Object.entries(LATER_GRANTS) as [RoleCode, PermissionName[]][]) {
+  DEFAULT_GRANTS[role].push(...perms);
+}
 
 // Everyone who works with classes, terms or learning areas needs to read the school setup.
 // The admin can take this away per role.
@@ -142,6 +255,18 @@ export const RESTRICTED: Partial<Record<PermissionName, RoleCode[]>> = {
   'marks.report': ['dos'],
   'marks.approve': ['head_teacher'],
   'reports.approve': ['head_teacher'],
+  // Counselling records are confidential: only the counsellor and the head teacher.
+  'counselling.view': ['counsellor', 'head_teacher'],
+  'counselling.edit': ['counsellor', 'head_teacher'],
+  'counselling.print': ['counsellor', 'head_teacher'],
+  // Separation of duties: the bursar prepares and pays payroll, the head approves it.
+  'payroll.approve': ['head_teacher'],
+  'payroll.pay': ['bursar', 'head_teacher'],
+  'hr.approve': ['head_teacher', 'dos'],
+  'discipline.decide': ['head_teacher', 'dos'],
+  'uneb.submit': ['registrar', 'head_teacher', 'dos'],
+  'lessons.approve': ['dos', 'head_teacher'],
+  'store.approve': ['bursar', 'head_teacher'],
 };
 
 // Roles that can never hold these, whatever the admin sets.

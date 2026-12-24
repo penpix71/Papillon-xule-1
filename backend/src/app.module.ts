@@ -23,6 +23,24 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { SyncModule } from './modules/sync/sync.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { BillingModule } from './modules/billing/billing.module';
+import { TimetableModule } from './modules/timetable/timetable.module';
+import { LessonsModule } from './modules/lessons/lessons.module';
+import { CbcModule } from './modules/cbc/cbc.module';
+import { UnebModule } from './modules/uneb/uneb.module';
+import { DisciplineModule } from './modules/discipline/discipline.module';
+import { CounsellingModule } from './modules/counselling/counselling.module';
+import { PayrollModule } from './modules/payroll/payroll.module';
+import { HrModule } from './modules/hr/hr.module';
+import { BoardingModule } from './modules/boarding/boarding.module';
+import { SickbayModule } from './modules/sickbay/sickbay.module';
+import { TransportModule } from './modules/transport/transport.module';
+import { FeedingModule } from './modules/feeding/feeding.module';
+import { LibraryModule } from './modules/library/library.module';
+import { LabModule } from './modules/lab/lab.module';
+import { StoreModule } from './modules/store/store.module';
+import { SportsModule } from './modules/sports/sports.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { PortalModule } from './modules/portal/portal.module';
 import { TermReportsModule } from './modules/termreports/termreports.module';
 
 @Module({
@@ -52,6 +70,24 @@ import { TermReportsModule } from './modules/termreports/termreports.module';
     SyncModule,
     PlatformModule,
     BillingModule,
+    TimetableModule,
+    LessonsModule,
+    CbcModule,
+    UnebModule,
+    DisciplineModule,
+    CounsellingModule,
+    PayrollModule,
+    HrModule,
+    BoardingModule,
+    SickbayModule,
+    TransportModule,
+    FeedingModule,
+    LibraryModule,
+    LabModule,
+    StoreModule,
+    SportsModule,
+    AnalyticsModule,
+    PortalModule,
     TermReportsModule,
   ],
   providers: [

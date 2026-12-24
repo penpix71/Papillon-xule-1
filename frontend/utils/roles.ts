@@ -9,6 +9,14 @@ export const ROLE_ITEMS = [
   { title: 'Registrar', value: 'registrar' },
   { title: 'Nurse', value: 'nurse' },
   { title: 'IT admin', value: 'it_admin' },
+  { title: 'Librarian', value: 'librarian' },
+  { title: 'Storekeeper', value: 'storekeeper' },
+  { title: 'Warden', value: 'warden' },
+  { title: 'Counsellor', value: 'counsellor' },
+  { title: 'Lab technician', value: 'lab_technician' },
+  { title: 'Sports master', value: 'sports_master' },
+  { title: 'Transport officer', value: 'transport_officer' },
+  { title: 'Parent', value: 'parent' },
 ];
 
 // The roles a person can ask for when they sign up. The school gives the others itself.
@@ -20,4 +28,11 @@ export const SIGNUP_ROLE_ITEMS = [
   { title: 'Bursar', value: 'bursar' },
   { title: 'Registrar', value: 'registrar' },
   { title: 'Nurse', value: 'nurse' },
+  { title: 'Librarian', value: 'librarian' },
+  { title: 'Storekeeper', value: 'storekeeper' },
+  { title: 'Warden', value: 'warden' },
+  { title: 'Counsellor', value: 'counsellor' },
+  { title: 'Lab technician', value: 'lab_technician' },
+  { title: 'Sports master', value: 'sports_master' },
+  { title: 'Transport officer', value: 'transport_officer' },
 ];
