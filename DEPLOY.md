@@ -170,7 +170,7 @@ Open `https://<user>.github.io/papillon-xule/` on a phone and sign in. The first
 
 ## Before you use it for real school data
 
-- **Do not run the demo seed** (`npm run seed`) on the Render database. It creates accounts that all use `password123`.
+- **Do not run the demo seed** (`npm run seed`) on the Render database. It creates demo accounts that share one password. The seed also refuses to run while `NODE_ENV` is `production`, unless `ALLOW_DEMO_SEED=yes` is set on purpose.
 - **Password reset codes are not sent yet.** Until you connect a real SMS and email provider, codes go to the Render logs only. Users who forget a password cannot reset it themselves. The application admin can give a head teacher a new temporary password (**New admin password**).
 - **Database changes**: the API creates and changes tables automatically (`DB_SYNC=true`). Migrations are not built yet. Do not change the database structure by hand.
 - **Free plans**: Render's free web service sleeps when idle. Uploaded receipts are lost when it restarts, unless you add a persistent disk. Render's free database has a time limit; check Render's current terms before you rely on it for real data.

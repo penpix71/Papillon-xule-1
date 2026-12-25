@@ -4,29 +4,32 @@
 // floor(amount * percent / 100) on integers, so every line is rounded DOWN to the whole shilling.
 // Each PAYE band is rounded down on its own, then the bands are added together.
 //
-// Every Uganda figure below is a default. VERIFY each one with URA and NSSF before live use.
+// Uganda figures. Checked against published 2026 sources (July 2026 PAYE change, NSSF rates).
+// Confirm each one with URA or the school's accountant before the first live pay run.
 
-// VERIFY before live use: employee NSSF contribution, as a percentage of gross pay.
+// Employee NSSF contribution, as a percentage of gross pay. Checked: 5%.
 export const NSSF_EMPLOYEE_PERCENT = 5;
 
-// VERIFY before live use: employer NSSF contribution, as a percentage of gross pay.
+// Employer NSSF contribution, as a percentage of gross pay. Checked: 10%.
 // It is a cost to the school. It is never taken from the staff member's pay.
 export const NSSF_EMPLOYER_PERCENT = 10;
 
-// VERIFY before live use: whether the employee's NSSF contribution is taken off gross pay before PAYE is worked out.
+// Whether the employee's NSSF contribution is taken off gross pay before PAYE is worked out.
+// Sources agree on the 5% rate but differ on this point, so the accountant should confirm it.
 export const NSSF_DEDUCTIBLE_BEFORE_PAYE = true;
 
-// VERIFY before live use: monthly PAYE bands. `percent` applies only to the part of income inside each band.
+// Monthly PAYE bands for residents from 1 July 2026 (Income Tax (Amendment) Act 2026).
+// `percent` applies only to the part of income inside each band.
 // A band runs from `from` (not counted) up to `to` (counted). `to: null` means no upper limit.
 export const PAYE_BANDS: { from: number; to: number | null; percent: number }[] = [
-  { from: 0, to: 235_000, percent: 0 }, // 0 to 235,000 is nil
-  { from: 235_000, to: 335_000, percent: 10 }, // 235,001 to 335,000
+  { from: 0, to: 335_000, percent: 0 }, // 0 to 335,000 is nil
   { from: 335_000, to: 410_000, percent: 20 }, // 335,001 to 410,000
-  { from: 410_000, to: 10_000_000, percent: 30 }, // 410,001 to 10,000,000
-  { from: 10_000_000, to: null, percent: 40 }, // above 10,000,000
+  { from: 410_000, to: 485_000, percent: 25 }, // 410,001 to 485,000
+  { from: 485_000, to: 10_000_000, percent: 30 }, // 485,001 to 10,000,000
+  { from: 10_000_000, to: null, percent: 40 }, // above 10,000,000 (30% plus an extra 10%)
 ];
 
-// VERIFY before live use: local service tax is set by the local government. The default is nil.
+// Local service tax is set by each local government. The default is nil; the school confirms the amount with its council.
 // The school enters each staff member's monthly amount on their salary record.
 export const DEFAULT_LOCAL_SERVICE_TAX = 0;
 

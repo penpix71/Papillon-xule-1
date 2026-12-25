@@ -16,6 +16,11 @@ coverage/
 # Uploaded receipts and other local files
 storage/
 
+# Test and single-file builds. These must never be published.
+frontend/single-file/
+papillon-xule-test.html
+*-test.html
+
 # Logs and OS or editor files
 *.log
 .DS_Store

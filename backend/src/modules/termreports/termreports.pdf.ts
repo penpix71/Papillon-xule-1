@@ -257,7 +257,8 @@ export function drawReportPage(doc: PDFKit.PDFDocument, d: ReportPageData): void
     doc.lineWidth(0.6).strokeColor(RULE).moveTo(480, sy).lineTo(552, sy).stroke();
   }
 
-  doc.fillColor('#111').font('Helvetica').fontSize(9).text(d.nextTermLine, 40, 648, { width: 500, lineBreak: false, ellipsis: true });
+  // With no next term set in the app, the report says so rather than leaving the line blank.
+  doc.fillColor('#111').font('Helvetica').fontSize(9).text(d.nextTermLine || 'Next term begins: date to be announced', 40, 648, { width: 500, lineBreak: false, ellipsis: true });
   doc.fillColor('#111').font('Helvetica').fontSize(9).text(`Fees balance ${d.feesLine}`, 40, 664, { width: 500, lineBreak: false, ellipsis: true });
 
   // Stamp placeholder (dashed circle).

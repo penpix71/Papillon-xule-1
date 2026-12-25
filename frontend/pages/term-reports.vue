@@ -212,7 +212,6 @@ function enteredLine(r: any): string {
 async function loadBase() {
   [classes.value, terms.value, years.value] = await Promise.all([api('/school/classes'), api('/school/terms'), api('/school/years')]);
   if (!termId.value) termId.value = terms.value.find((t: any) => t.isCurrent)?.id ?? terms.value[0]?.id ?? null;
-  if (!printClassId.value && classes.value.length) printClassId.value = classes.value[0].id;
 }
 
 async function loadAssignments() {
@@ -517,6 +516,8 @@ onMounted(async () => {
       const mine = assignments.value.find((a) => a.teacherUserId === auth.userId);
       classId.value = mine?.classId ?? classes.value[0]?.id ?? null;
     }
+    // Print from the same class the page opens on, so a teacher's own class is ready to print.
+    if (!printClassId.value) printClassId.value = classId.value;
     pickDefaultSubject();
     await loadGrid();
   } catch (e) {

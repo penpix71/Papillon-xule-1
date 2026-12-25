@@ -338,9 +338,9 @@ describe('payroll: runs', () => {
     expect(res.body.run.grossTotal).toBe(750000);
     expect(res.body.run.nssfEmployeeTotal).toBe(37500);
     expect(res.body.run.nssfEmployerTotal).toBe(75000);
-    expect(res.body.run.payeTotal).toBe(35250);
+    expect(res.body.run.payeTotal).toBe(19375);
     expect(res.body.run.localServiceTaxTotal).toBe(5000);
-    expect(res.body.run.netTotal).toBe(672250);
+    expect(res.body.run.netTotal).toBe(688125);
   });
 
   it('refuses a second run for the same month with 409', async () => {
@@ -352,10 +352,10 @@ describe('payroll: runs', () => {
     expect(run.lines).toHaveLength(2);
     const grace = run.lines.find((l: any) => l.staffId === S.grace);
     lineIds.grace = grace.id;
-    expect(grace).toMatchObject({ basicPay: 400000, gross: 450000, nssfEmployee: 22500, nssfEmployer: 45000, taxableIncome: 427500, paye: 30250, netPay: 397250 });
+    expect(grace).toMatchObject({ basicPay: 400000, gross: 450000, nssfEmployee: 22500, nssfEmployer: 45000, taxableIncome: 427500, paye: 19375, netPay: 408125 });
     const peter = run.lines.find((l: any) => l.staffId === S.peter);
     lineIds.peter = peter.id;
-    expect(peter).toMatchObject({ gross: 300000, nssfEmployee: 15000, paye: 5000, localServiceTax: 5000, netPay: 275000 });
+    expect(peter).toMatchObject({ gross: 300000, nssfEmployee: 15000, paye: 0, localServiceTax: 5000, netPay: 280000 });
   });
 
   it('a salary change does not reach an existing draft until it is recalculated', async () => {
@@ -369,7 +369,7 @@ describe('payroll: runs', () => {
     await api().put(`/api/payroll/salaries/${S.grace}`).set(as('bursara')).send({ basicPay: 400000, allowances: [{ name: 'Housing', amount: 50000 }] }).expect(200);
     await api().post(`/api/payroll/runs/${runId}/recalculate`).set(as('bursara')).expect(201);
     run = (await api().get(`/api/payroll/runs/${runId}`).set(as('bursara')).expect(200)).body;
-    expect(run.netTotal).toBe(672250);
+    expect(run.netTotal).toBe(688125);
   });
 
   it('a second draft run for January 2027 picks up the new hire and skips the leaver', async () => {

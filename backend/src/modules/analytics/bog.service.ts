@@ -20,6 +20,7 @@ export class BogService {
   async pack(actor: Actor, termId?: string) {
     requirePermission(actor, Perm.bog.view);
     const ov = await this.analytics.figures(actor, termId);
+    await this.audit.record(actor, { action: 'read', table: 'bog_pack', recordId: ov.term.id, newValue: { view: 'pack' } });
     return { ...ov, headlines: headlines(ov), basis: BOARD_BASIS };
   }
 

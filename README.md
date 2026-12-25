@@ -42,7 +42,7 @@ PLATFORM_ADMIN_EMAIL=you@example.com PLATFORM_ADMIN_PASSWORD=at-least-12-chars n
 
 The application admin is set from `PLATFORM_ADMIN_EMAIL` and `PLATFORM_ADMIN_PASSWORD` each time the API starts. Without them there is no application admin, so no school can be registered from the app.
 
-To load the demo school for local work: `npm run seed`. **Do not run the seed on a public or real database.** It creates accounts that all use `password123`.
+To load the demo school for local work: `npm run seed`. **Do not run the seed on a public or real database.** It creates demo accounts that share one password, set in `backend/src/seed/seed.ts`.
 
 ## Run the frontend
 
@@ -82,7 +82,7 @@ The app uses `#/` links (for example `#/learners`), which GitHub Pages serves wi
 
 Before real school data goes in:
 
-- Do not seed the public database. The demo accounts all use `password123`.
+- Do not seed the public database. The demo accounts share the password set in `backend/src/seed/seed.ts`.
 - Replace `DB_SYNC=true` with migrations. Migrations are not built yet.
 - Connect a real SMS provider and email provider. Until then, password reset codes are written to the service logs, not sent. Keep `EXPOSE_RESET_TOKEN=false`.
 - Render's free web services sleep when idle, so the first visit after a quiet spell is slow. Uploaded receipts are kept on the service's disk, which a free service loses on restart. Put a persistent disk on `/app/storage` for real use. Render's free database plan has a time limit; check Render's current terms before relying on it.
@@ -101,7 +101,7 @@ Before real school data goes in:
 
 ### Demo accounts (local only)
 
-`npm run seed` creates one school ("Sample School") with the staff sign-up code `SAMPLE-2026`, and these accounts. All use the password **`password123`**. These are for local demo use only.
+`npm run seed` creates one school ("Sample School") with the staff sign-up code `SAMPLE-2026`, and these accounts. All use the shared demo password set in `backend/src/seed/seed.ts`. These are for local demo use only. The test build reads the same password from the `DEMO_PASSWORD` environment variable when it is built.
 
 | Login | Role |
 |---|---|

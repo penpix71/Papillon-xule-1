@@ -44,7 +44,9 @@ export class AnalyticsService {
   // The on-screen figures. Only the analytics view permission is needed; each section also checks its own data.
   async overview(actor: Actor, termId?: string): Promise<Overview> {
     requirePermission(actor, Perm.analytics.view);
-    return this.figures(actor, termId);
+    const ov = await this.figures(actor, termId);
+    await this.audit.record(actor, { action: 'read', table: 'analytics', recordId: ov.term.id, newValue: { view: 'overview' } });
+    return ov;
   }
 
   // Builds the figures for one term. A section is included only when the actor holds the permission for its data,

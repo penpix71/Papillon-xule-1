@@ -36,7 +36,8 @@ const demoConfig: {
 } = demoMode
   ? {
       enabled: true,
-      password: 'password123',
+      // Set DEMO_PASSWORD to the seed's demo password when building the test build. Nothing is stored in this file.
+      password: process.env.DEMO_PASSWORD ?? '',
       accounts: [
         { role: 'Head teacher', email: 'head@sample.test' },
         { role: 'Director of studies', email: 'dos@sample.test' },

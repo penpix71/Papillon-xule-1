@@ -210,6 +210,13 @@ describe('analytics: who can see what', () => {
     await api().get('/api/bog/pack.csv').set(as('bursar')).expect(403);
   });
 
+  it('opening the overview and the BoG pack on screen is logged as a read', async () => {
+    await api().get('/api/analytics/overview').set(as('head_teacher')).expect(200);
+    await api().get('/api/bog/pack').set(as('head_teacher')).expect(200);
+    expect(await scalar(`SELECT COUNT(*)::int AS n FROM audit_logs WHERE school_id = $1 AND table_name = 'analytics' AND action = 'read'`, [schoolId])).toBeGreaterThanOrEqual(1);
+    expect(await scalar(`SELECT COUNT(*)::int AS n FROM audit_logs WHERE school_id = $1 AND table_name = 'bog_pack' AND action = 'read'`, [schoolId])).toBeGreaterThanOrEqual(1);
+  });
+
   it('a summary shared to a role reaches that role\u2019s inbox, and a role without the permission cannot share', async () => {
     await api().post('/api/analytics/shares').set(as('dos')).send({ toRoles: ['head_teacher'], title: 'Term analytics' }).expect(201);
     const inbox = (await api().get('/api/messages/inbox').set(as('head_teacher')).expect(200)).body;

@@ -254,6 +254,11 @@ export async function seed(app: INestApplicationContext): Promise<{ skipped: boo
 }
 
 async function main() {
+  // The demo seed creates accounts that all share one password. It must never run against a live database:
+  // NODE_ENV=production is set on the hosted API, so the seed stops there unless ALLOW_DEMO_SEED=yes is set on purpose.
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'yes') {
+    throw new Error('The demo seed is blocked when NODE_ENV is production. Run it only on a local database.');
+  }
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
   try {
     const result = await seed(app);
