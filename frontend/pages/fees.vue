@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { theme } from '~/theme/tokens';
+
 const api = useApi();
 const auth = useAuthStore();
 const billing = useBillingStore();
@@ -126,6 +128,31 @@ async function generate() {
   }
 }
 
+// Summary tiles for the figures on screen. They add up what is already loaded; no extra requests.
+const stats = computed(() => {
+  if (tab.value === 'invoices') {
+    const live = invoices.value.filter((i) => !i.balanceHeld);
+    return [
+      { label: 'Invoices', value: String(invoices.value.length), icon: 'mdi-file-document-multiple', tone: theme.colors.secondary },
+      { label: 'Paid', value: ugx(live.reduce((n, i) => n + Number(i.amountPaid), 0)), icon: 'mdi-cash-check', tone: theme.colors.success },
+      { label: 'Outstanding', value: ugx(live.reduce((n, i) => n + balance(i), 0)), icon: 'mdi-cash-clock', tone: theme.colors.warning },
+    ];
+  }
+  return [
+    { label: 'Payments', value: String(payments.value.length), icon: 'mdi-receipt-text', tone: theme.colors.secondary },
+    { label: 'Received', value: ugx(payments.value.reduce((n, p) => n + Number(p.amount), 0)), icon: 'mdi-cash-plus', tone: theme.colors.success },
+  ];
+});
+
+// Label and colour for an invoice's status chip. The words match the table's earlier wording.
+function statusChip(i: any): { label: string; color?: string } {
+  if (i.balanceHeld) return { label: 'Held', color: 'info' };
+  if (i.status === 'partial') return { label: 'Part paid', color: 'warning' };
+  if (i.status === 'paid') return { label: 'Paid', color: 'success' };
+  if (i.status === 'unpaid') return { label: 'Unpaid', color: 'error' };
+  return { label: i.status };
+}
+
 watch([termId, classId, status], loadAll);
 
 onMounted(async () => {
@@ -166,12 +193,22 @@ onMounted(async () => {
     <v-alert v-if="info" type="info" variant="tonal" class="mb-3">{{ info }}</v-alert>
 
     <v-card class="mb-4">
-      <v-card-text class="d-flex flex-wrap ga-3">
+      <v-card-text class="d-flex flex-wrap ga-3 xule-filterbar">
         <v-select v-model="termId" :items="termItems" label="Term" hide-details style="min-width: 220px" />
         <v-select v-model="classId" :items="classItems" label="Class" clearable hide-details style="min-width: 180px" />
         <v-select v-if="tab === 'invoices'" v-model="status" :items="statuses" label="Status" hide-details style="min-width: 160px" />
       </v-card-text>
     </v-card>
+
+    <div class="xule-stat-row mb-4" style="--xule-stat-min: 240px">
+      <div v-for="s in stats" :key="s.label" class="xule-stat" :style="{ '--xule-stat-tone': s.tone }">
+        <div class="xule-icon-tile" aria-hidden="true"><v-icon :icon="s.icon" color="white" /></div>
+        <div>
+          <div class="xule-stat-label">{{ s.label }}</div>
+          <div class="xule-stat-value">{{ s.value }}</div>
+        </div>
+      </div>
+    </div>
 
     <v-tabs v-model="tab" color="primary" class="mb-2">
       <v-tab value="invoices">Invoices</v-tab>
@@ -182,7 +219,7 @@ onMounted(async () => {
       Balances are held back while printing is paused. Fee postings and payments still work, and balances return once the subscription is cleared.
     </v-alert>
     <v-card>
-      <v-table v-if="tab === 'invoices'">
+      <v-table v-if="tab === 'invoices'" class="xule-table">
         <thead>
           <tr>
             <th>Invoice</th>
@@ -201,7 +238,9 @@ onMounted(async () => {
             <td>{{ ugx(i.amountDue) }}</td>
             <td>{{ i.balanceHeld ? '—' : ugx(i.amountPaid) }}</td>
             <td>{{ i.balanceHeld ? 'Held' : ugx(balance(i)) }}</td>
-            <td class="text-capitalize">{{ i.balanceHeld ? 'Held' : i.status === 'partial' ? 'Part paid' : i.status }}</td>
+            <td>
+              <v-chip size="small" variant="tonal" :color="statusChip(i).color" class="text-capitalize">{{ statusChip(i).label }}</v-chip>
+            </td>
             <td class="text-right">
               <v-btn
                 v-if="(i.balanceHeld || balance(i) > 0) && auth.can('fees.record')"
@@ -220,7 +259,7 @@ onMounted(async () => {
         </tbody>
       </v-table>
 
-      <v-table v-else>
+      <v-table v-else class="xule-table">
         <thead>
           <tr>
             <th>Receipt</th>

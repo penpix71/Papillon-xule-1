@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { theme } from '~/theme/tokens';
+
 const api = useApi();
 const auth = useAuthStore();
 const sync = useSyncStore();
@@ -90,6 +92,23 @@ async function save() {
   }
 }
 
+// Count of each status in the open register, for the summary tiles.
+const counts = computed(() => {
+  const c: Record<string, number> = { present: 0, absent: 0, late: 0, excused: 0, unmarked: 0 };
+  for (const r of rows.value) {
+    if (r.status) c[r.status] = (c[r.status] ?? 0) + 1;
+    else c.unmarked += 1;
+  }
+  return c;
+});
+const countTiles = [
+  { key: 'present', label: 'Present', icon: 'mdi-check-circle', tone: theme.colors.success },
+  { key: 'absent', label: 'Absent', icon: 'mdi-close-circle', tone: theme.colors.error },
+  { key: 'late', label: 'Late', icon: 'mdi-clock-alert', tone: theme.colors.warning },
+  { key: 'excused', label: 'Excused', icon: 'mdi-information', tone: theme.colors.info },
+  { key: 'unmarked', label: 'Not marked', icon: 'mdi-help-circle-outline', tone: theme.extra.muted },
+];
+
 watch([classId, date], load);
 
 onMounted(async () => {
@@ -106,7 +125,7 @@ onMounted(async () => {
   <Gate perm="attendance.view">
     <h1 class="text-h5 mb-4">Attendance</h1>
     <v-card class="pa-4 mb-4">
-      <div class="d-flex flex-wrap ga-3 align-center">
+      <div class="d-flex flex-wrap ga-3 align-center xule-filterbar">
         <v-select v-model="classId" :items="classItems" label="Class" hide-details style="min-width: 200px" />
         <v-text-field v-model="date" type="date" label="Date" :max="maxDate" hide-details style="min-width: 180px" />
         <v-btn
@@ -130,9 +149,18 @@ onMounted(async () => {
     <v-alert v-if="error" type="error" variant="tonal" class="mb-3">{{ error }}</v-alert>
     <v-alert v-if="info" type="info" variant="tonal" class="mb-3">{{ info }}</v-alert>
 
+    <div v-if="rows.length" class="xule-stat-row mb-4" style="--xule-stat-min: 150px">
+      <div v-for="t in countTiles" :key="t.key" class="xule-stat" :style="{ '--xule-stat-tone': t.tone }">
+        <div class="xule-icon-tile" aria-hidden="true"><v-icon :icon="t.icon" color="white" /></div>
+        <div>
+          <div class="xule-stat-label">{{ t.label }}</div>
+          <div class="xule-stat-value">{{ counts[t.key] }}</div>
+        </div>
+      </div>
+    </div>
     <v-card v-if="classId">
       <v-card-title class="text-subtitle-1">{{ className }} · {{ shortDate(date) }}</v-card-title>
-      <v-table density="compact">
+      <v-table density="compact" class="xule-table">
         <thead>
           <tr>
             <th>Admission no.</th>

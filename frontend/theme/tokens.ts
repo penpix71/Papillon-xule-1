@@ -32,6 +32,14 @@ export const theme = {
     navText: '#E1EDEB', // sidebar item text
   },
 
+  // Attendance colours in the dashboard's dark panel. Light enough to read on the sage background.
+  status: {
+    present: '#7FD1A8',
+    absent: '#F2978C',
+    late: '#E8B84A',
+    excused: '#A9B8B6',
+  },
+
   // Corner radius scale (px). Cards use lg, fields use md, buttons and segments are pill-shaped.
   radius: {
     sm: 8,

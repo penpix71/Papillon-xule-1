@@ -39,6 +39,12 @@ async function load() {
   }
 }
 
+// Colour for each learner status chip. Other statuses use the default chip colour.
+function statusColor(s: string) {
+  const colors: Record<string, string> = { active: 'success', transferred: 'info', left: 'warning', graduated: 'primary' };
+  return colors[s];
+}
+
 let timer: ReturnType<typeof setTimeout> | undefined;
 watch(q, () => {
   clearTimeout(timer);
@@ -86,6 +92,22 @@ onMounted(async () => {
       </v-btn>
     </div>
     <v-alert v-if="error" type="error" variant="tonal" class="mb-3">{{ error }}</v-alert>
+    <div class="xule-stat-row mb-4">
+      <div class="xule-stat">
+        <div class="xule-icon-tile" aria-hidden="true"><v-icon icon="mdi-account-group" color="white" /></div>
+        <div>
+          <div class="xule-stat-label">Matching learners</div>
+          <div class="xule-stat-value">{{ total }}</div>
+        </div>
+      </div>
+      <div class="xule-stat" style="--xule-stat-tone: var(--xule-accent)">
+        <div class="xule-icon-tile" aria-hidden="true"><v-icon icon="mdi-view-list" color="white" /></div>
+        <div>
+          <div class="xule-stat-label">Shown on this page</div>
+          <div class="xule-stat-value">{{ rows.length }}</div>
+        </div>
+      </div>
+    </div>
     <v-card>
       <v-card-text class="d-flex flex-wrap ga-3 xule-filterbar">
         <v-text-field
@@ -99,7 +121,7 @@ onMounted(async () => {
         <v-select v-model="classId" :items="classItems" label="Class" clearable hide-details style="min-width: 180px" />
         <v-select v-model="status" :items="statusItems" label="Status" hide-details style="min-width: 160px" />
       </v-card-text>
-      <v-table>
+      <v-table class="xule-table">
         <thead>
           <tr>
             <th>Admission no.</th>
@@ -116,7 +138,9 @@ onMounted(async () => {
             <td>{{ l.lastName }} {{ l.firstName }}</td>
             <td>{{ l.className ?? '—' }}</td>
             <td>{{ l.boarding ? 'Boarding' : 'Day' }}</td>
-            <td class="text-capitalize">{{ l.status }}</td>
+            <td>
+              <v-chip size="small" variant="tonal" :color="statusColor(l.status)" class="text-capitalize">{{ l.status }}</v-chip>
+            </td>
             <td class="text-right">
               <v-btn color="primary" variant="flat" size="small" :to="`/learners/${l.id}`">Open</v-btn>
             </td>

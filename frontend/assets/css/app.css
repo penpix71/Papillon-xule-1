@@ -230,6 +230,220 @@ h3,
   color: #fff !important;
 }
 
+/* Hero banner: sage to teal gradient with a soft gold circle, as in the reference welcome card. */
+.xule-hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  border-radius: var(--xule-radius-xl);
+  background: linear-gradient(120deg, var(--xule-secondary) 0%, var(--xule-accent) 100%);
+  box-shadow: var(--xule-shadow-raised);
+}
+.xule-hero::after {
+  content: '';
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  right: -110px;
+  top: -170px;
+  border-radius: 50%;
+  background: rgba(201, 157, 52, 0.22);
+  pointer-events: none;
+}
+.xule-hero > * {
+  position: relative;
+  z-index: 1;
+}
+.xule-hero h1 {
+  color: #fff;
+}
+
+/* Frosted tiles inside the hero, each holding one figure. */
+.xule-glass-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.xule-glass {
+  padding: 16px 18px;
+  border-radius: var(--xule-radius-lg);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+}
+.xule-glass-label {
+  color: var(--xule-panel-text);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.xule-glass-value {
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Small uppercase heading above a group of cards. */
+.xule-eyebrow {
+  color: var(--xule-muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Cards that act as shortcuts lift slightly on hover. */
+.xule-tile {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.xule-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(31, 45, 45, 0.05), 0 16px 36px rgba(31, 45, 45, 0.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .xule-tile,
+  .xule-quick {
+    transition: none;
+  }
+}
+
+/* Square sage icon box, as in the reference's coloured icon tiles. */
+.xule-icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--xule-radius-md);
+  background: var(--xule-secondary);
+}
+
+/* The main figure on a card. Long text uses the smaller size. */
+.xule-figure {
+  color: var(--xule-heading);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.xule-figure-long {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Stacked bar that shows the share of each attendance status. */
+.xule-stackbar {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+}
+.xule-stackbar > span {
+  display: block;
+  height: 100%;
+  transition: width 0.3s ease;
+}
+.xule-legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 50%;
+}
+
+/* Quick action tiles: two per row, each a gradient with an icon and a label. */
+.xule-quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.xule-quick {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 92px;
+  padding: 14px;
+  border-radius: var(--xule-radius-lg);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: var(--xule-shadow-raised);
+  transition: transform 0.18s ease;
+}
+.xule-quick:hover {
+  transform: translateY(-2px);
+}
+.xule-quick-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.xule-quick--sage {
+  background: linear-gradient(135deg, #5c7876, #425c5b);
+}
+.xule-quick--teal {
+  background: linear-gradient(135deg, #0f7a80, #09545a);
+}
+.xule-quick--gold {
+  background: linear-gradient(135deg, #ddb25a, #c99d34);
+  color: var(--xule-heading);
+}
+.xule-quick--mint {
+  background: linear-gradient(135deg, #ffffff, #d5e8e6);
+  color: var(--xule-heading);
+}
+
+/* Stat tiles: a white card with an icon, a label and one figure. Shown above lists and registers.
+   --xule-stat-min sets the narrowest a tile may get before the row wraps. */
+.xule-stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--xule-stat-min, 200px), 1fr));
+  gap: 12px;
+}
+.xule-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--xule-radius-lg);
+  background: var(--xule-surface);
+  box-shadow: var(--xule-shadow-raised);
+  border-left: 4px solid var(--xule-stat-tone, var(--xule-secondary));
+}
+.xule-stat .xule-icon-tile {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+  background: var(--xule-stat-tone, var(--xule-secondary));
+}
+.xule-stat-label {
+  color: var(--xule-muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.xule-stat-value {
+  color: var(--xule-heading);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Lists and registers: mint header row, a soft highlight on hover, no line under the last row. */
+.v-table.xule-table > .v-table__wrapper > table > thead > tr > th {
+  background: var(--xule-background);
+}
+.v-table.xule-table > .v-table__wrapper > table > tbody > tr:hover > td {
+  background: rgba(66, 92, 91, 0.05);
+}
+.v-table.xule-table > .v-table__wrapper > table > tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
 /* Visible focus ring for keyboard users. */
 :focus-visible {
   outline: 2px solid var(--xule-accent);
